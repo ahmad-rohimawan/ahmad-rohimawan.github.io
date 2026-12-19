@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8bMk8LBpCk+wPZu4uMv4M2fz6wP6gNs6sdhbiBU81lU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ide2hiLU5M+MfDPQWFYXMRlvwDmA+z/uVNvAI77CwSM='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Small, single-file web tools.">
 <title>My Personal Projects</title>
@@ -64,6 +64,7 @@
   @media (prefers-reduced-motion: reduce) { a.card, .lang span, .theme::after { transition: none; } }
 </style>
 <script>
+if (window.top !== window.self) { document.documentElement.style.display = 'none'; }
 (function () {
   'use strict';
   var T = {

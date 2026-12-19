@@ -1,0 +1,11 @@
+# File yang tidak ikut dipublikasikan sebagai aset Cloudflare Worker
+wrangler.jsonc
+wrangler.toml
+CNAME
+README.md
+.nojekyll
+.assetsignore
+.git
+.github
+.env*
+*.md
