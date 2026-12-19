@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uTK4Gx6INgd71BTzZhZtkj4ZRJT35KEFKCbFOoOiPqE='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Uwm/G/fEyPfDq76ondFvnt6Xp2tQ+s4fNkGV/E1oGBU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Small, single-file web tools.">
 <title>My Personal Projects</title>
@@ -16,6 +16,7 @@
     --muted: #a1a1aa;
     --accent: #2997ff;
     --link: #2997ff;
+    --tg-line: rgba(255,255,255,.28); --tg-bg: rgba(255,255,255,.14); --tg-ink: rgba(255,255,255,.75); --tg-on-bg: #fff; --tg-on-ink: #1d1d1f;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   :root[data-theme="light"] {
@@ -26,6 +27,7 @@
     --muted: #5c5c62;
     --accent: #0071e3;
     --link: #0066cc;
+    --tg-line: rgba(0,0,0,.18); --tg-bg: rgba(0,0,0,.06); --tg-ink: #5c5c62; --tg-on-bg: #1d1d1f; --tg-on-ink: #fff;
   }
   * { box-sizing: border-box; }
   body {
@@ -34,18 +36,15 @@
   }
   main { max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
   .bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 0 0 32px; }
-  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--card); }
-  .seg button { border: 0; border-radius: 0; }
-  .seg button + button { border-left: 1px solid var(--border); }
-  button {
-    font: inherit; font-size: 13px; font-weight: 600; color: var(--text);
-    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 12px; min-height: 32px; cursor: pointer;
-  }
-  button[aria-pressed="true"] { background: var(--accent); color: #06182b; }
-  button:hover:not([aria-pressed="true"]) { border-color: var(--accent); }
-  .seg button:hover:not([aria-pressed="true"]) { border-color: var(--border); background: var(--bg); }
-  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lang, .theme { position: relative; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--tg-line); background: var(--tg-bg); cursor: pointer; flex: none; font: inherit; }
+  .lang { width: 68px; padding: 3px; display: flex; }
+  .lang span { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--tg-ink); transition: background .2s, color .2s; }
+  .lang span.on { background: var(--tg-on-bg); color: var(--tg-on-ink); }
+  .theme { width: 56px; }
+  .theme::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23f59e0b'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'/%3E%3C/svg%3E") center/16px 16px no-repeat; transition: transform .2s; }
+  .theme[aria-checked="true"]::after { transform: translateX(26px); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z' fill='%230071e3'/%3E%3C/svg%3E") center/15px 15px no-repeat; }
+  .theme[aria-checked="true"] { background: #0071e3; border-color: #0071e3; }
+  .lang:focus-visible, .theme:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
   .lead { color: var(--muted); margin: 0 0 32px; }
   h2 { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
@@ -62,7 +61,7 @@
   footer a { color: var(--text); }
   .contact { margin: 0 0 12px; }
   .contact a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; border-radius: 4px; }
-  @media (prefers-reduced-motion: reduce) { a.card { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { a.card, .lang span, .theme::after { transition: none; } }
 </style>
 <script>
 (function () {
@@ -77,7 +76,7 @@
       jpa: 'One-click dashboard for public property auctions on lelang.go.id, ready for Excel.',
       src: 'Source code on',
       contact: 'Suggestions and other requests are welcome. Please email',
-      lang: 'Language', theme: 'Theme', dark: 'Dark', light: 'Light'
+      lang: 'Language', theme: 'Dark theme'
     },
     id: {
       title: 'Proyek Pribadi Saya',
@@ -88,7 +87,7 @@
       jpa: 'Dasbor sekali klik untuk lelang properti publik di lelang.go.id, siap diekspor ke Excel.',
       src: 'Kode sumber di',
       contact: 'Saran dan permintaan lain dapat disampaikan melalui email ke',
-      lang: 'Bahasa', theme: 'Tema', dark: 'Gelap', light: 'Terang'
+      lang: 'Bahasa', theme: 'Tema gelap'
     }
   };
   var root = document.documentElement;
@@ -101,6 +100,8 @@
 
   function applyTheme() {
     root.setAttribute('data-theme', theme);
+    var tb = document.getElementById('theme-btn');
+    if (tb) tb.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
     var m = document.querySelector('meta[name="color-scheme"]');
     if (m) m.setAttribute('content', theme);
   }
@@ -109,22 +110,19 @@
     root.setAttribute('lang', lang);
     document.title = d.title;
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = d[el.getAttribute('data-i18n')]; });
-    document.querySelectorAll('[data-lang]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
-    });
-    document.getElementById('lang-group').setAttribute('aria-label', d.lang);
-    var tb = document.getElementById('theme-btn');
-    tb.textContent = theme === 'dark' ? d.dark : d.light;
-    tb.setAttribute('aria-label', d.theme + ': ' + (theme === 'dark' ? d.dark : d.light));
+    document.querySelectorAll('#lang-btn span').forEach(function (sp) { sp.className = sp.getAttribute('data-l') === lang ? 'on' : ''; });
+    document.getElementById('lang-btn').setAttribute('aria-label', d.lang);
+    document.getElementById('theme-btn').setAttribute('aria-label', d.theme);
   }
   applyTheme();
   document.addEventListener('DOMContentLoaded', function () {
+    applyTheme();
     applyLang();
-    document.querySelectorAll('[data-lang]').forEach(function (b) {
-      b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); put('site.lang', lang); applyLang(); });
+    document.getElementById('lang-btn').addEventListener('click', function () {
+      lang = lang === 'en' ? 'id' : 'en'; put('site.lang', lang); applyLang();
     });
     document.getElementById('theme-btn').addEventListener('click', function () {
-      theme = theme === 'dark' ? 'light' : 'dark'; put('site.theme', theme); applyTheme(); applyLang();
+      theme = theme === 'dark' ? 'light' : 'dark'; put('site.theme', theme); applyTheme();
     });
   });
 })();
@@ -133,11 +131,8 @@
 <body>
 <main>
   <div class="bar">
-    <div class="seg" id="lang-group" role="group" aria-label="Language">
-      <button type="button" data-lang="id" aria-pressed="false">ID</button>
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-    </div>
-    <button type="button" id="theme-btn" aria-label="Theme: Dark">Dark</button>
+    <button type="button" class="lang" id="lang-btn" aria-label="Language"><span data-l="en" class="on">EN</span><span data-l="id">ID</span></button>
+    <button type="button" class="theme" id="theme-btn" role="switch" aria-checked="true" aria-label="Dark theme"></button>
   </div>
 
   <h1 data-i18n="title">My Personal Projects</h1>
