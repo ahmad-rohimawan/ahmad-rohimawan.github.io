@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Small, single-file web tools by Ahmad Rohimawan.">
+<title>Ahmad Rohimawan</title>
+<style>
+  :root {
+    --bg: #1c1c1e;
+    --card: #2c2c2e;
+    --border: #3a3a3c;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #2997ff;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 64px 20px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .lead { color: var(--muted); margin: 0 0 32px; }
+  h2 { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  a.card {
+    display: block; padding: 16px 18px; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    transition: border-color .15s ease;
+  }
+  a.card:hover { border-color: var(--accent); }
+  a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .name { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .desc { margin: 0; color: var(--muted); font-size: 15px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--text); }
+  @media (prefers-reduced-motion: reduce) { a.card { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ahmad Rohimawan</h1>
+  <p class="lead">Small, single-file web tools. No accounts, no servers, your data stays in your browser.</p>
+
+  <h2>Projects</h2>
+  <ul>
+    <li>
+      <a class="card" href="/how-many-days/">
+        <p class="name">How Many Days?</p>
+        <p class="desc">Countdown to your bills, validity dates, birthdays and events, sorted by what's closest.</p>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="/jakarta-property-auctions/">
+        <p class="name">Jakarta &amp; Neighboring Cities Property Auctions</p>
+        <p class="desc">One-click dashboard for public property auctions on lelang.go.id, ready for Excel.</p>
+      </a>
+    </li>
+  </ul>
+
+  <footer>Source code on <a href="https://github.com/ahmad-rohimawan">GitHub</a>.</footer>
+</main>
+</body>
+</html>
