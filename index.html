@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uTK4Gx6INgd71BTzZhZtkj4ZRJT35KEFKCbFOoOiPqE='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Small, single-file web tools.">
-<title>My Personal Project</title>
+<title>My Personal Projects</title>
 <style>
   :root {
     --bg: #1c1c1e;
@@ -15,14 +15,37 @@
     --text: #f4f4f5;
     --muted: #a1a1aa;
     --accent: #2997ff;
+    --link: #2997ff;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --border: #d2d2d7;
+    --text: #1d1d1f;
+    --muted: #5c5c62;
+    --accent: #0071e3;
+    --link: #0066cc;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 64px 20px; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
+  .bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 0 0 32px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  button {
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--text);
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 12px; min-height: 32px; cursor: pointer;
+  }
+  button[aria-pressed="true"] { background: var(--accent); color: #06182b; }
+  button:hover:not([aria-pressed="true"]) { border-color: var(--accent); }
+  .seg button:hover:not([aria-pressed="true"]) { border-color: var(--border); background: var(--bg); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
   .lead { color: var(--muted); margin: 0 0 32px; }
   h2 { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
@@ -33,36 +56,113 @@
     transition: border-color .15s ease;
   }
   a.card:hover { border-color: var(--accent); }
-  a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .name { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
   .desc { margin: 0; color: var(--muted); font-size: 15px; }
   footer { margin-top: 40px; color: var(--muted); font-size: 14px; }
   footer a { color: var(--text); }
+  .contact { margin: 0 0 12px; }
+  .contact a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; border-radius: 4px; }
   @media (prefers-reduced-motion: reduce) { a.card { transition: none; } }
 </style>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    en: {
+      title: 'My Personal Projects',
+      lead: 'Small, single-file web tools. No accounts, no servers, your data stays in your browser.',
+      projects: 'Projects',
+      hmd: "Countdown to your bills, validity dates, birthdays and events, sorted by what's closest.",
+      jpa_name: 'Jakarta & Neighboring Cities Property Auctions',
+      jpa: 'One-click dashboard for public property auctions on lelang.go.id, ready for Excel.',
+      src: 'Source code on',
+      contact: 'Suggestions and other requests are welcome. Please email',
+      lang: 'Language', theme: 'Theme', dark: 'Dark', light: 'Light'
+    },
+    id: {
+      title: 'Proyek Pribadi Saya',
+      lead: 'Alat web kecil satu berkas. Tanpa akun, tanpa server, data tetap di browser Anda.',
+      projects: 'Proyek',
+      hmd: 'Hitung mundur menuju tagihan, masa berlaku, ulang tahun, dan acara, diurutkan dari yang paling dekat.',
+      jpa_name: 'Lelang Properti Jakarta & Kota Sekitarnya',
+      jpa: 'Dasbor sekali klik untuk lelang properti publik di lelang.go.id, siap diekspor ke Excel.',
+      src: 'Kode sumber di',
+      contact: 'Saran dan permintaan lain dapat disampaikan melalui email ke',
+      lang: 'Bahasa', theme: 'Tema', dark: 'Gelap', light: 'Terang'
+    }
+  };
+  var root = document.documentElement;
+  function get(k, ok, dflt) {
+    try { var v = localStorage.getItem(k); return ok.indexOf(v) > -1 ? v : dflt; } catch (e) { return dflt; }
+  }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var lang = get('site.lang', ['en', 'id'], 'en');
+  var theme = get('site.theme', ['dark', 'light'], 'dark');
+
+  function applyTheme() {
+    root.setAttribute('data-theme', theme);
+    var m = document.querySelector('meta[name="color-scheme"]');
+    if (m) m.setAttribute('content', theme);
+  }
+  function applyLang() {
+    var d = T[lang];
+    root.setAttribute('lang', lang);
+    document.title = d.title;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = d[el.getAttribute('data-i18n')]; });
+    document.querySelectorAll('[data-lang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    });
+    document.getElementById('lang-group').setAttribute('aria-label', d.lang);
+    var tb = document.getElementById('theme-btn');
+    tb.textContent = theme === 'dark' ? d.dark : d.light;
+    tb.setAttribute('aria-label', d.theme + ': ' + (theme === 'dark' ? d.dark : d.light));
+  }
+  applyTheme();
+  document.addEventListener('DOMContentLoaded', function () {
+    applyLang();
+    document.querySelectorAll('[data-lang]').forEach(function (b) {
+      b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); put('site.lang', lang); applyLang(); });
+    });
+    document.getElementById('theme-btn').addEventListener('click', function () {
+      theme = theme === 'dark' ? 'light' : 'dark'; put('site.theme', theme); applyTheme(); applyLang();
+    });
+  });
+})();
+</script>
 </head>
 <body>
 <main>
-  <h1>My Personal Project</h1>
-  <p class="lead">Small, single-file web tools. No accounts, no servers, your data stays in your browser.</p>
+  <div class="bar">
+    <div class="seg" id="lang-group" role="group" aria-label="Language">
+      <button type="button" data-lang="id" aria-pressed="false">ID</button>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <button type="button" id="theme-btn" aria-label="Theme: Dark">Dark</button>
+  </div>
 
-  <h2>Projects</h2>
+  <h1 data-i18n="title">My Personal Projects</h1>
+  <p class="lead" data-i18n="lead">Small, single-file web tools. No accounts, no servers, your data stays in your browser.</p>
+
+  <h2 data-i18n="projects">Projects</h2>
   <ul>
     <li>
       <a class="card" href="/how-many-days/">
         <p class="name">How Many Days?</p>
-        <p class="desc">Countdown to your bills, validity dates, birthdays and events, sorted by what's closest.</p>
+        <p class="desc" data-i18n="hmd">Countdown to your bills, validity dates, birthdays and events, sorted by what's closest.</p>
       </a>
     </li>
     <li>
       <a class="card" href="/jakarta-property-auctions/">
-        <p class="name">Jakarta &amp; Neighboring Cities Property Auctions</p>
-        <p class="desc">One-click dashboard for public property auctions on lelang.go.id, ready for Excel.</p>
+        <p class="name" data-i18n="jpa_name">Jakarta &amp; Neighboring Cities Property Auctions</p>
+        <p class="desc" data-i18n="jpa">One-click dashboard for public property auctions on lelang.go.id, ready for Excel.</p>
       </a>
     </li>
   </ul>
 
-  <footer>Source code on <a href="https://github.com/ahmad-rohimawan">GitHub</a>.</footer>
+  <footer>
+    <p class="contact"><span data-i18n="contact">Suggestions and other requests are welcome. Please email</span> <a href="mailto:mail@ahmad-rohimawan.my.id">mail@ahmad-rohimawan.my.id</a>.</p>
+    <span data-i18n="src">Source code on</span> <a href="https://github.com/ahmad-rohimawan">GitHub</a>.
+  </footer>
 </main>
 </body>
 </html>
